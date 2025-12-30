@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/dark_theme.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Admin Dashboard</div>
+      <div class="subtitle">Manage residents, payments, complaints, events and staff</div>
+      <div class="notification mt-3">You have <strong>{{ pending_complaints }}</strong> pending complaint(s) and <strong>{{ pending_payments }}</strong> pending payment(s)</div>
+    </div>
+          <div class="small-muted">Signed in as: {{ request.user.get_full_name }}</div>
+    </div>
+  </div>
+
+  <div class="admin-panel">
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab active" data-target="#membersSection">Members</button>
+      <button class="admin-tab" data-target="#complaintsSection">Complaints</button>
+      <button class="admin-tab" data-target="#noticesSection">Notices</button>
+      <button class="admin-tab" data-target="#duesSection">Dues</button>
+      <button class="admin-tab" data-target="#staffSection">Staff</button>
+    </div>
+
+    <div class="panel-glass">
+      <!-- MEMBERS -->
+      <div id="membersSection" class="admin-section" style="display:block">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Society Members</div>
+            <div class="small-muted">Manage members, complaints, notices, payments, guards and staff.</div>
+          </div>
+          <div>
+            <a href="{% url 'add_member' %}" class="add-member-btn">Add member</a>
+          </div>
+        </div>
+
+        <div class="filters-row">
+          <input id="filterName" class="filter-input" placeholder="Name">
+          <input id="filterFlat" class="filter-input" placeholder="Flat">
+          <input id="filterPhone" class="filter-input" placeholder="Phone">
+          <input id="filterEmail" class="filter-input" placeholder="Email">
+          <select id="filterRole" class="filter-input">
+            <option value="">Role (any)</option>
+            <option>Owner</option>
+            <option>Tenant</option>
+          </select>
+        </div>
+
+        <div style="margin-top:6px;overflow:auto">
+          <table id="membersTable" class="members-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Flat</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in members %}
+              <tr>
+                <td class="col-name">{{ m.user.get_full_name }}</td>
+                <td class="col-flat">{{ m.flat_number }}</td>
+                <td class="col-phone">{{ m.phone_number }}</td>
+                <td class="col-email">{{ m.user.email }}</td>
+                <td class="col-role">{{ m.role|default:'Owner' }}</td>
+                <td class="member-actions">
+                  <a href="{% url 'member_toggle_role' m.pk %}" class="btn-pill">Toggle Role</a>
+                  <a href="{% url 'member_delete' m.pk %}" class="btn-pill btn-danger">Delete</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="small-muted">No members found</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMPLAINTS -->
+      <div id="complaintsSection" class="admin-section" style="display:none">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Complaints</div>
+            <div class="small-muted">Recent complaints and status</div>
+          </div>
+          <div>
+            <a href="#" class="add-member-btn">Manage complaints</a>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table class="members-table">
+            <thead>
+              <tr><th>Subject</th><th>Resident</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+              {% for c in complaints %}
+              <tr>
+                <td>{{ c.subject }}</td>
+                <td>{{ c.resident }}</td>
+                <td>{{ c.status }}</td>
+                <td><a href="{% url 'update_complaint_status' c.pk %}" class="btn-pill">Update</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="small-muted">No complaints</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NOTICES -->
+      <div id="noticesSection" class="admin-section" style="display:none">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Notices</div>
+            <div class="small-muted">Published notices and drafts</div>
+          </div>
+          <div>
+            <a href="{% url 'create_notice' %}" class="add-member-btn">Create Notice</a>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table class="members-table">
+            <thead><tr><th>Title</th><th>Published</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for n in notices %}
+              <tr>
+                <td>{{ n.title }}</td>
+                <td>{% if n.published %}Yes{% else %}No{% endif %}</td>
+                <td class="small-muted">{{ n.created_at|date:'M d, Y' }}</td>
+                <td><a href="{% url 'toggle_notice_publish' n.pk %}" class="btn-pill">Publish/Unpublish</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="small-muted">No notices</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DUES -->
+      <div id="duesSection" class="admin-section" style="display:none">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Dues</div>
+            <div class="small-muted">Pending and recent maintenance payments</div>
+          </div>
+          <div>
+            <a href="{% url 'admin_payments' %}" class="add-member-btn">Manage Dues</a>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table class="members-table">
+            <thead><tr><th>Resident</th><th>Month</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td>{{ p.resident.user.get_full_name }}</td>
+                <td>{{ p.month_for }}</td>
+                <td>₹{{ p.amount }}</td>
+                <td>{{ p.status }}</td>
+                <td><a href="{% url 'pay_maintenance_bill' p.pk %}" class="btn-pill">Record Payment</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="small-muted">No dues</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div id="staffSection" class="admin-section" style="display:none">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Staff</div>
+            <div class="small-muted">Guards and administrative staff</div>
+          </div>
+          <div>
+            <a href="{% url 'admin_staff_add' %}" class="add-member-btn">Add Staff</a>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table class="members-table">
+            <thead><tr><th>Name</th><th>Role</th><th>Phone</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for s in staff %}
+              <tr>
+                <td>{{ s.user.get_full_name }}</td>
+                <td>{{ s.position|default:'Staff' }}</td>
+                <td>{{ s.phone }}</td>
+                <td><a href="{% url 'admin_staff_edit' s.pk %}" class="btn-pill">Edit</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="small-muted">No staff</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/admin_panel.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Manage Events</h2>
+<p><a class="btn btn-primary" href="{% url 'admin_event_create' %}">Create Event</a></p>
+<table class="table">
+  <thead><tr><th>Title</th><th>Type</th><th>When</th><th>Location</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for e in events %}
+    <tr>
+      <td>{{ e.title }}</td>
+      <td>{{ e.event_type }}</td>
+      <td>{{ e.start_time }} — {{ e.end_time }}</td>
+      <td>{{ e.location }}</td>
+      <td>
+        <a class="btn btn-sm btn-secondary" href="{% url 'admin_event_edit' e.pk %}">Edit</a>
+        <form method="post" action="{% url 'admin_event_delete' e.pk %}" style="display:inline">{% csrf_token %}
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No events</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2 class="mb-3">Admin Panel</h2>
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Members</h4>
+            <a class="btn btn-sm btn-primary" href="/admin/member/new/">Add Member</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Name</th><th>Role</th></tr></thead>
+              <tbody>
+                {% for m in members %}
+                  <tr><td>{{ m.user.get_full_name }}</td><td>{{ m.role }}</td></tr>
+                {% empty %}<tr><td colspan="2">No members</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <h4 class="mb-0">Complaints</h4>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Subject</th><th>Resident</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for c in complaints %}
+                  <tr>
+                    <td>{{ c.subject }}</td>
+                    <td>{{ c.resident }}</td>
+                    <td>{{ c.status }}</td>
+                    <td>
+                      <form method="post" action="/admin/complaint/{{ c.pk }}/status/">{% csrf_token %}
+                        <select name="status" class="form-select form-select-sm d-inline w-auto">
+                          <option>Pending</option>
+                          <option>In Progress</option>
+                          <option>Resolved</option>
+                        </select>
+                        <button class="btn btn-sm btn-secondary">Update</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}<tr><td colspan="4">No complaints</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12">
+      <div class="card card-glass">
+        <div class="component-card">
+          <h4>Bookings</h4>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Facility</th><th>Resident</th><th>When</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for b in bookings %}
+                  <tr>
+                    <td>{{ b.facility.name }}</td>
+                    <td>{{ b.resident }}</td>
+                    <td>{{ b.start_time }} - {{ b.end_time }}</td>
+                    <td>{{ b.status }}</td>
+                    <td>
+                      {% if b.status == 'Pending' %}
+                        <a class="btn btn-sm btn-success" href="/admin/booking/{{ b.pk }}/approve/">Approve</a>
+                        <a class="btn btn-sm btn-danger" href="/admin/booking/{{ b.pk }}/reject/">Reject</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}<tr><td colspan="5">No bookings</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12 col-lg-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Facilities</h4>
+            <a class="btn btn-sm btn-primary" href="/admin/facility/new/">Add Facility</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Name</th><th>Capacity</th><th>Description</th></tr></thead>
+              <tbody>
+                {% for f in facilities %}
+                  <tr>
+                    <td>{{ f.name }}</td>
+                    <td>{{ f.capacity }}</td>
+                    <td>{{ f.description|truncatechars:60 }}</td>
+                  </tr>
+                {% empty %}<tr><td colspan="3">No facilities</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Notices & Events</h4>
+            <a class="btn btn-sm btn-primary" href="/admin/notice/new/">Create Notice / Event</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Title</th><th>Event</th><th>Published</th><th>Created</th><th>Action</th></tr></thead>
+              <tbody>
+                {% for n in notices %}
+                  <tr>
+                    <td><a href="{% url 'notice_detail' n.pk %}">{{ n.title }}</a></td>
+                    <td>{% if n.is_event %}{{ n.event_date|date:'SHORT_DATETIME_FORMAT' }}{% else %}-{% endif %}</td>
+                    <td>{% if n.published %}Yes{% else %}No{% endif %}</td>
+                    <td>{{ n.created_at }}</td>
+                    <td>
+                      <form method="post" action="/admin/notice/{{ n.pk }}/publish/">{% csrf_token %}
+                        {% if n.published %}
+                          <button class="btn btn-sm btn-warning" name="action" value="unpublish">Unpublish</button>
+                        {% else %}
+                          <button class="btn btn-sm btn-success" name="action" value="publish">Publish</button>
+                        {% endif %}
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

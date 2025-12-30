@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="text-center">
+    <h1 class="mb-3">Smart Society Management System</h1>
+    <h4 class="mb-4">Mohan Suburbia</h4>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="card text-center p-3 h-100">
+          <div class="card-body">
+            <h5 class="card-title">Dues & Payments</h5>
+            <p class="card-text text-muted">Track and pay maintenance dues quickly and securely.</p>
+            <a class="btn btn-outline-primary mt-2" href="/resident/payment/new/">Pay Now</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card text-center p-3 h-100">
+          <div class="card-body">
+            <h5 class="card-title">Complaints</h5>
+            <p class="card-text text-muted">Raise and track complaints for fast resolution.</p>
+            <a class="btn btn-outline-primary mt-2" href="/resident/complaint/new/">Report</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card text-center p-3 h-100">
+          <div class="card-body">
+            <h5 class="card-title">Notices</h5>
+            <p class="card-text text-muted">View announcements and society updates.</p>
+            <a class="btn btn-outline-primary mt-2" href="/admin/panel/">View</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card text-center p-3 h-100">
+          <div class="card-body">
+            <h5 class="card-title">Residents & Staff</h5>
+            <p class="card-text text-muted">Manage members and keep records updated.</p>
+            <a class="btn btn-outline-primary mt-2" href="/admin/member/new/">Manage</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a class="btn btn-primary me-2" href="/resident/dashboard/">Resident Dashboard</a>
+      <a class="btn btn-secondary me-2" href="/admin/panel/">Admin Panel</a>
+      <a class="btn btn-info me-2" href="/security/dashboard/">Security Panel</a>
+      <a class="btn btn-outline-primary me-2" href="/facilities/">Book Facility</a>
+      <a class="btn btn-outline-primary" href="/login/">Login</a>
+    </div>
+  </div>
+{% endblock %}

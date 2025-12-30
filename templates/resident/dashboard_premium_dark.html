@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/dark_theme.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Welcome back</div>
+      <div class="subtitle">Overview of your society activities and quick actions</div>
+    </div>
+    <div class="notification">Quick actions available — book, raise complaint, or view notices</div>
+  </div>
+
+  <div class="grid">
+    <!-- Left: main column -->
+    <div class="card large">
+      <div class="card-title"><i class="bi bi-layout-text-window-reverse" style="color:#7c3aed"></i>Quick Actions</div>
+      <div class="d-grid" style="grid-template-columns:repeat(3,1fr);gap:12px;align-items:start">
+        <div class="card-glass" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Maintenance Due</div>
+              <div class="small-muted">Next payment due in 5 days</div>
+            </div>
+            <div>
+              <div class="tag tag-future">₹ {{ pending_bill.amount|default:"0" }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-glass" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Submit Complaint</div>
+              <div class="small-muted">Report issues to admin</div>
+            </div>
+            <div><a href="{% url 'raise_complaint' %}" class="btn-pill">Raise</a></div>
+          </div>
+        </div>
+        <div class="card-glass" style="padding:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Clubhouse Booking</div>
+              <div class="small-muted">Book facilities and amenities</div>
+            </div>
+            <div><a href="{% url 'book_facility' %}" class="btn-pill">Book</a></div>
+          </div>
+        </div>
+      </div>
+
+      <hr style="margin:16px 0;border-color:rgba(255,255,255,0.03)">
+      <div class="card-glass" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:700">Events & Notices</div>
+            <div class="small-muted">Latest from the admin — events and notices</div>
+          </div>
+          <div><a href="{% url 'events_list' %}" class="btn-pill">View all</a></div>
+        </div>
+        <div style="margin-top:12px">
+          {% if announcements %}
+            {% for announcement in announcements|slice:":4" %}
+              {% include 'resident/_announcement_card.html' with announcement=announcement %}
+            {% endfor %}
+          {% else %}
+            <div class="small-muted">No events or notices available</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: sidebar column -->
+    <div class="card" style="grid-column:span 4">
+      <div class="card-title"><i class="bi bi-calendar3-event" style="color:#8b5cf6"></i>Event Calendar</div>
+      <div class="events-panel mt-2">
+        <div class="events-header card-glass d-flex justify-content-between align-items-center">
+          <div>
+            <div class="events-title">Upcoming & Today</div>
+            <div class="small-muted">Tap to expand for details</div>
+          </div>
+          <div class="small-muted">{{ events_upcoming|length }} total</div>
+        </div>
+
+        <div class="accordion mt-3" id="eventsAccordion">
+          <div class="accordion-item card-glass">
+            <h2 class="accordion-header" id="headingUpcoming">
+              <button class="accordion-button collapsed glass-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#collapseUpcoming" aria-expanded="false" aria-controls="collapseUpcoming">
+                Upcoming ({{ events_upcoming|length }})
+              </button>
+            </h2>
+            <div id="collapseUpcoming" class="accordion-collapse collapse" aria-labelledby="headingUpcoming" data-bs-parent="#eventsAccordion">
+              <div class="accordion-body d-grid" style="grid-template-columns:1fr;gap:10px">
+                {% for e in events_upcoming|slice:":3" %}
+                  {% include 'resident/_event_card.html' with event=e variant='event-card-blue' %}
+                {% empty %}
+                  <div class="small-muted">No upcoming events</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)">
+
+      <div>
+        <div class="card-title"><i class="bi bi-people-fill" style="color:#40c4ff"></i>Visitor History</div>
+        <div class="visitor-list mt-2">
+          {% if visitors %}
+            {% for v in visitors|slice:":5" %}
+              <div class="visitor-card card-glass d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="visitor-title"><strong>{{ v.visitor_name }}</strong></div>
+                  <div class="small-muted">Flat {% if v.flat %}{{ v.flat.number }}{% else %}-{% endif %} • {{ v.visiting_for }}</div>
+                </div>
+                <div class="text-end">
+                  <div class="visitor-time">{{ v.in_time|date:'h:i a' }}{% if v.out_time %} → {{ v.out_time|date:'h:i a' }}{% endif %}</div>
+                  {% if v.status == 'Approved' %}
+                    <span class="visitor-badge visitor-badge-approved">approved</span>
+                  {% elif v.status == 'Pending' %}
+                    <span class="visitor-badge visitor-badge-pending">pending</span>
+                  {% else %}
+                    <span class="visitor-badge visitor-badge-muted">{{ v.status }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="small-muted">No recent visitors</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)">
+
+      <div>
+        <div class="card-title"><i class="bi bi-shield-lock-fill" style="color:#10b981"></i>OTP Verification</div>
+        <div style="margin-top:8px">
+          <div class="small-muted">Verify your email with OTP for security verification.</div>
+          <form method="post" action="{% url 'send_otp_to_email' %}" style="margin-top:12px">{% csrf_token %}
+            <div class="mb-2"><input class="input" placeholder="Enter OTP if you have one" name="otp_input"></div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="btn-gradient btn-gradient-primary" type="submit">Send OTP to Email</button>
+              <a href="#" class="small-muted">Why verify?</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Payment modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-glass">
+      <div class="modal-header">
+        <h5 class="modal-title">Pay Maintenance</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small-muted">Choose payment method</p>
+        <div class="mb-3">
+          <button class="btn btn-sm btn-outline-primary" id="upiBtn">UPI</button>
+          <button class="btn btn-sm btn-outline-primary ms-2" id="cardBtn">Card</button>
+        </div>
+        <div id="paymentContent">
+          <!-- dynamic content -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div id="paymentStatus" class="small-muted"></div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/form_validation.js' %}"></script>
+<script src="{% static 'js/resident_dashboard.js' %}"></script>
+{% endblock %}

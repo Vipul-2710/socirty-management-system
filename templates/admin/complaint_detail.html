@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Complaint Detail</div>
+      <div class="subtitle">Review and update complaint</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>{{ complaint.subject }}</h3>
+    <div class="small-muted">By: {{ complaint.resident.user.get_full_name }} ({{ complaint.resident.flat_number }}) — Submitted: {{ complaint.created_at }}</div>
+    <div style="margin-top:12px">{{ complaint.description }}</div>
+    <div style="margin-top:12px"><strong>Status:</strong> {{ complaint.status }}</div>
+    <div style="margin-top:12px"><strong>Remarks:</strong>
+      <pre style="white-space:pre-wrap;background:transparent;border:none;padding:0;margin-top:6px">{{ complaint.remarks|default:'No remarks yet' }}</pre>
+    </div>
+
+    <form method="post" style="margin-top:12px">
+      {% csrf_token %}
+      <div>
+        <label for="status">Update Status</label>
+        <select name="status" id="status" class="form-select" style="margin-top:6px">
+          {% for key,label in status_choices %}
+            <option value="{{ key }}" {% if complaint.status == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-top:8px">
+        <label for="remarks">Add remark</label>
+        <textarea name="remarks" id="remarks" class="form-control" rows="4" placeholder="Add admin remark"></textarea>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn-gradient" type="submit">Save</button>
+        <a class="btn" href="{% url 'admin_panel' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/dark_theme.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Security Dashboard</div>
+      <div class="subtitle">Manage visitor entry &amp; exit</div>
+      <div style="margin-top:12px" class="notification">Live: <strong>{{ active_visitors_count }}</strong> inside</div>
+    </div>
+    <div>
+      <div class="small-muted">Signed in as: {{ request.user.get_full_name }}</div>
+    </div>
+  </div>
+
+  <div style="margin-top:18px">
+    <div style="display:flex;gap:18px;align-items:flex-start">
+      <div style="width:220px">
+        <div class="card small-panel">
+          <div style="padding:18px">
+            <div style="font-weight:600;color:var(--accent)">Security Panel</div>
+            <div style="margin-top:12px">
+              <a href="#add-entry" class="btn-pill" onclick="document.getElementById('entryFormContainer').scrollIntoView({behavior:'smooth'})">Add Entry</a>
+            </div>
+            <div style="margin-top:18px" class="small-muted">Approvals</div>
+            <div style="margin-top:6px" class="small-muted">Reports</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1">
+        <div style="display:flex;gap:16px;margin-bottom:12px">
+          <div class="card stat-card" style="flex:1">
+            <div class="small-muted">Total visitors today</div>
+            <div style="font-size:22px;font-weight:700;margin-top:6px">{{ visitor_logs|length }}</div>
+          </div>
+          <div class="card stat-card" style="flex:1">
+            <div class="small-muted">Approved visitors</div>
+            <div style="font-size:22px;font-weight:700;margin-top:6px">{{ stats.approved }}</div>
+          </div>
+          <div class="card stat-card" style="flex:1">
+            <div class="small-muted">Pending approvals</div>
+            <div style="font-size:22px;font-weight:700;margin-top:6px">{{ stats.pending }}</div>
+          </div>
+          <div style="min-width:180px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:8px">
+              <label class="small-muted" style="margin-right:6px">Range:</label>
+              <select class="form-select" style="width:110px">
+                <option>Today</option>
+                <option>Week</option>
+                <option>Month</option>
+              </select>
+            </div>
+            <div style="text-align:right;margin-top:6px">
+              <a href="{% url 'admin_visitor_logs' %}" class="btn-pill btn-outline"><span style="margin-right:8px">📥</span>Download Daily Report</a>
+            </div>
+          </div>
+        </div>
+
+        <div id="entryFormContainer" class="panel-white" style="padding:22px;border-radius:12px;box-shadow:var(--panel-shadow);background:#fff;color:#111;margin-top:10px">
+          <div style="font-size:18px;font-weight:600;color:#111;margin-bottom:8px">Add Visitor Entry</div>
+          <form method="post" action="{% url 'add_visitor' %}" class="row-inline" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">{% csrf_token %}
+            <div style="flex:1;min-width:200px">
+              {{ form.visitor_name }}
+            </div>
+            <div style="flex:1;min-width:180px;display:flex;gap:8px;align-items:center;flex-direction:column">
+              <div style="width:100%">
+                <input type="text" name="flat_number" id="flatNumberInput" placeholder="Flat number (e.g. A-101)" class="form-control">
+              </div>
+              <div style="width:100%;margin-top:8px;display:none" id="flatSelectWrapper">
+                {{ form.flat }}
+              </div>
+              <div style="width:100%;text-align:right;margin-top:6px">
+                <button type="button" id="useSelectBtn" class="btn-pill" style="padding:8px 10px">Use select</button>
+              </div>
+            </div>
+            <div style="flex:1;min-width:180px">
+              {{ form.visiting_for }}
+            </div>
+            <div style="flex:1;min-width:160px">
+              {{ form.vehicle_number }}
+            </div>
+            <div style="flex-basis:120px">
+              <button class="btn btn-primary" type="submit" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px">👤 Submit</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="margin-top:18px">
+          <div class="panel-glass" style="padding:12px">
+            <div style="font-weight:600;margin-bottom:8px;color:var(--muted)">Visitor History</div>
+            <div class="table-responsive">
+              <table class="table table-sm" style="width:100%">
+                <thead class="small-muted"><tr><th>Name</th><th>Flat</th><th>In</th><th>Out</th><th>Status</th></tr></thead>
+                <tbody>
+                  {% for l in visitor_logs|slice:":12" %}
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.03)">
+                    <td>{{ l.visitor_name }}</td>
+                    <td>{% if l.flat %}{{ l.flat.number }}{% else %}-{% endif %}</td>
+                    <td>{{ l.in_time }}</td>
+                    <td>{{ l.out_time|default:'-' }}</td>
+                    <td>{{ l.status }}</td>
+                  </tr>
+                  {% empty %}
+                  <tr><td colspan="5" class="small-muted">No logs</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+// Toggle between select and text input for flat
+document.addEventListener('DOMContentLoaded', function(){
+  var useSelectBtn = document.getElementById('useSelectBtn');
+  var flatSelectWrapper = document.getElementById('flatSelectWrapper');
+  var flatTextInput = document.getElementById('flatNumberInput');
+  if(!useSelectBtn) return;
+  useSelectBtn.addEventListener('click', function(){
+    if(flatSelectWrapper.style.display === 'none' || flatSelectWrapper.style.display === ''){
+      flatSelectWrapper.style.display = 'block';
+      flatTextInput.style.display = 'none';
+      useSelectBtn.textContent = 'Use text';
+    } else {
+      flatSelectWrapper.style.display = 'none';
+      flatTextInput.style.display = 'block';
+      useSelectBtn.textContent = 'Use select';
+    }
+  });
+});
+</script>
+</div>
+{% endblock %}

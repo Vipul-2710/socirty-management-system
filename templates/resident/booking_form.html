@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="card auth-card">
+    <div class="card-body">
+      <h4 class="card-title">Book Facility</h4>
+      <form method="post">{% csrf_token %}
+        <div class="mb-3 text-start">{{ form.facility.label_tag }}{{ form.facility }}</div>
+        <div class="mb-3 text-start">{{ form.start_time.label_tag }}{{ form.start_time }}</div>
+        <div class="mb-3 text-start">{{ form.end_time.label_tag }}{{ form.end_time }}</div>
+        <div class="mb-3 text-start">{{ form.reason.label_tag }}{{ form.reason }}</div>
+        <div class="mb-3 text-start">{{ form.details.label_tag }}{{ form.details }}</div>
+        <div class="mb-3 text-start">{{ form.attendees.label_tag }}{{ form.attendees }}</div>
+        <button class="btn btn-primary">Request Booking</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

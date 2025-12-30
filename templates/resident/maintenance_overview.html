@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Maintenance Payments</div>
+      <div class="subtitle">View pending amounts and payment history</div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card large">
+      <div class="card-title">Pending Bills</div>
+      {% if pending_bills %}
+        <ul style="margin-top:8px">
+          {% for b in pending_bills %}
+            <li style="padding:8px;border-radius:8px;background:var(--glass);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <strong>{{ b.month_for }}</strong>
+                <div class="small-muted">Amount: {{ b.amount }}</div>
+              </div>
+              <div>
+                <a class="btn-gradient" href="{% url 'pay_maintenance_bill' b.pk %}">Pay</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="small-muted">No pending bills</div>
+      {% endif %}
+    </div>
+
+    <div class="card large">
+      <div class="card-title">Payment History</div>
+      {% if history %}
+        <table style="width:100%">
+          <thead class="small-muted"><tr><th>Month</th><th>Amount</th><th>Status</th><th>Paid On</th><th>Receipt</th></tr></thead>
+          <tbody>
+            {% for h in history %}
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.02)">
+              <td>{{ h.month_for }}</td>
+              <td>{{ h.amount }}</td>
+              <td>{{ h.status }}</td>
+              <td>{{ h.paid_on|default:'-' }}</td>
+              <td>{% if h.status == 'Paid' %}<a class="small-muted" href="{% url 'download_receipt' h.pk %}">Download</a>{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="small-muted">No payments yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

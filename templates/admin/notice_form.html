@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h3>Create Notice / Event</h3>
+  <form method="post">{% csrf_token %}
+    <div class="mb-3">
+      {{ form.title.label_tag }}
+      {{ form.title }}
+    </div>
+    <div class="mb-3">
+      {{ form.content.label_tag }}
+      {{ form.content }}
+    </div>
+    <div class="mb-3 form-check">
+      {{ form.is_event }} {{ form.is_event.label_tag }}
+    </div>
+    <div class="mb-3">
+      {{ form.event_date.label_tag }}
+      {{ form.event_date }}
+    </div>
+    <div class="mb-3 form-check">
+      {{ form.published }} {{ form.published.label_tag }}
+    </div>
+    <button class="btn btn-primary">Create</button>
+  </form>
+{% endblock %}

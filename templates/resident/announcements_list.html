@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="mb-3">Events & Notices</h3>
+  <div class="row">
+    <div class="col-12">
+      {% if announcements %}
+        {% for announcement in announcements %}
+          {% include 'resident/_announcement_card.html' with announcement=announcement %}
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-info">No active events or notices available.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

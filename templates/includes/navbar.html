@@ -1,0 +1,40 @@
+{% load static %}
+<style>
+ .navbar{
+    background-color: black !important;
+    color: white !important;
+ }
+</style>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid px-4">
+    {% url 'home' as home_url %}
+    {% url 'facilities_list' as facilities_url %}
+    <a class="navbar-brand" href="{{ home_url }}">Smart Society</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link {% if request.path == home_url %}active{% endif %}" href="{{ home_url }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path|slice:':11' == facilities_url %}active{% endif %}" href="{{ facilities_url }}">Facilities</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ home_url }}#notices">Notices</a></li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'resident_dashboard' %}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'my_bookings' %}">My Bookings</a></li>
+          {% if user.is_superuser %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'admin_panel' %}">Admin Panel</a></li>
+          {% endif %}
+          
+
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'register' %}">Sign up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

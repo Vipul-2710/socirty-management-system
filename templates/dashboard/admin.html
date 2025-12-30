@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    {% include 'includes/card.html' with title='Admin Dashboard' %}
+    <p class="text-muted-light mt-3">Admin-only area with management tools.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Events</h2>
+<div class="mb-3">
+  <h4>Now / In Progress</h4>
+  {% for e,status in present %}
+    <div style="padding:8px;margin-bottom:8px;border-radius:8px;background:#0f9d58;color:white">
+      <a href="{% url 'event_detail' e.pk %}" style="color:white;text-decoration:none"><strong>{{ e.title }}</strong></a>
+      <div class="small-muted">{{ e.location }} — {{ e.start_time }} to {{ e.end_time }}</div>
+    </div>
+  {% empty %}<div class="small-muted">No active events</div>{% endfor %}
+</div>
+
+<div class="mb-3">
+  <h4>Upcoming</h4>
+  {% for e,status in upcoming %}
+    <div style="padding:8px;margin-bottom:8px;border-radius:8px;background:#3b82f6;color:white">
+      <a href="{% url 'event_detail' e.pk %}" style="color:white;text-decoration:none"><strong>{{ e.title }}</strong></a>
+      <div class="small-muted">{{ e.location }} — {{ e.start_time }} to {{ e.end_time }}</div>
+    </div>
+  {% empty %}<div class="small-muted">No upcoming events</div>{% endfor %}
+</div>
+
+<div class="mb-3">
+  <h4>Past Events</h4>
+  {% for e,status in past %}
+    <div style="padding:8px;margin-bottom:8px;border-radius:8px;background:#111827;color:white">
+      <a href="{% url 'event_detail' e.pk %}" style="color:white;text-decoration:none"><strong>{{ e.title }}</strong></a>
+      <div class="small-muted">{{ e.location }} — {{ e.start_time }} to {{ e.end_time }}</div>
+    </div>
+  {% empty %}<div class="small-muted">No past events</div>{% endfor %}
+</div>
+{% endblock %}

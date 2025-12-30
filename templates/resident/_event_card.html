@@ -1,0 +1,21 @@
+<div class="event-card card-glass {{ variant }}">
+  <div class="d-flex justify-content-between align-items-start">
+    <div style="flex:1">
+      <div class="event-card-title">{{ event.title }}</div>
+      <div class="small-muted" style="margin-top:6px">{{ event.description|truncatechars:120 }}</div>
+      <div style="margin-top:8px">
+        {% if event.type == 'meeting' %}<span class="tag tag-meeting">meeting</span>{% endif %}
+        {% if event.type == 'event' %}<span class="tag tag-event">event</span>{% endif %}
+        {% if event.is_future %}<span class="tag tag-future">future</span>{% endif %}
+        {% if event.type == 'notice' %}<span class="tag tag-notice">notice</span>{% endif %}
+        {% if event.status == 'present' %}<span class="tag tag-present">present</span>{% endif %}
+        {% if event.status == 'past' %}<span class="tag tag-past">past</span>{% endif %}
+      </div>
+    </div>
+    <div style="min-width:160px;text-align:right">
+      <div class="small-muted"><i class="bi bi-calendar3" style="margin-right:6px"></i>{{ event.start_time|date:'M d, Y' }}</div>
+      <div class="small-muted"><i class="bi bi-clock" style="margin-right:6px"></i>{{ event.start_time|date:'h:i a' }}</div>
+      <div class="small-muted"><i class="bi bi-geo-alt" style="margin-right:6px"></i>{{ event.location }}</div>
+    </div>
+  </div>
+</div>

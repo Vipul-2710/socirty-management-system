@@ -1,0 +1,8 @@
+{% comment %}Reusable gradient button. Usage:
+  {% include 'includes/gradient_button.html' with text='Save' href=some_url style='primary' %}
+{% endcomment %}
+{% if href %}
+  <a href="{{ href }}" class="btn btn-gradient {% if style == 'alt' %}btn-gradient-alt{% else %}btn-gradient-primary{% endif %} transition-soft">{{ text }}</a>
+{% else %}
+  <button type="button" class="btn btn-gradient {% if style == 'alt' %}btn-gradient-alt{% else %}btn-gradient-primary{% endif %} transition-soft">{{ text }}</button>
+{% endif %}

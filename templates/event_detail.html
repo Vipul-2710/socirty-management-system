@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ event.title }}</h2>
+<div class="small-muted">Type: {{ event.event_type }} • Location: {{ event.location }}</div>
+<div class="mt-2">
+  <strong>Status:</strong>
+  {% if status == 'present' %}<span style="color:green">In Progress</span>{% elif status == 'future' %}<span style="color:blue">Upcoming</span>{% else %}<span style="color:#333">Past</span>{% endif %}
+</div>
+<div class="mt-3">{{ event.description }}</div>
+<div class="mt-3 small-muted">Starts: {{ estart }} — Ends: {{ eend }}</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'css/dark_theme.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Resident Dashboard</div>
+      <div class="subtitle">Manage bills, complaints, events, facilities and visitors from one place</div>
+      <div style="margin-top:12px" class="notification">Welcome! You have <strong>1</strong> event(s) today: <strong>Monthly Meeting</strong></div>
+    </div>
+    <div>
+      <!-- profile / quick actions -->
+      <div class="small-muted">Signed in as: {{ request.user.get_full_name }}</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Maintenance Due</div>
+      <div style="font-size:28px;font-weight:700">₹{% if payments|length > 0 %}{{ payments.0.amount }}{% else %}0.00{% endif %}</div>
+      <div class="small-muted">Pending maintenance</div>
+      <div style="margin-top:12px">
+        <button class="btn-gradient">Pay Now</button>
+      </div>
+      <div class="small-muted" style="margin-top:8px">Payment options: UPI • Debit Card • Credit Card</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Submit Complaint</div>
+      <form method="post" action="{% url 'raise_complaint' %}" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <div class="mb-2"><input class="input" name="subject" placeholder="Subject" required aria-required="true"></div>
+        <div><textarea class="input" name="description" rows="4" placeholder="Describe the issue" required aria-required="true"></textarea></div>
+        <div class="mt-3"><button class="btn-gradient btn-gradient-primary" type="submit">Submit</button></div>
+      </form>
+      <div class="small-muted mt-2">Complaints are validated server-side; you will see errors if any.</div>
+    </div>
+
+    <div class="card large">
+      <div class="card-title">Clubhouse / Facility Booking</div>
+      <form method="get" action="{% url 'book_facility' %}" class="d-flex flex-column flex-sm-row gap-2">
+        <input class="input" name="facility" placeholder="Facility" aria-label="Facility">
+        <input class="input" name="date" placeholder="Date" aria-label="Date">
+        <div class="mt-2 mt-sm-0"><button class="btn-gradient btn-gradient-primary">Book Facility</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Visitor History</div>
+      {% for v in visitors|default:[] %}
+      <div style="margin-top:8px;padding:8px;border-radius:8px;background:var(--glass)">
+        <div style="display:flex;justify-content:space-between"><strong>{{ v.visitor_name }}</strong><span class="small-muted">{{ v.status }}</span></div>
+        <div class="small-muted">Flat: {% if v.flat %}{{ v.flat.number }}{% else %}-{% endif %}</div>
+        <div class="small-muted">In: {{ v.in_time }} {% if v.out_time %} • Out: {{ v.out_time }}{% endif %}</div>
+      </div>
+      {% empty %}
+      <div class="small-muted">No recent visitors</div>
+      {% endfor %}
+    </div>
+
+    <div class="card large">
+      <div class="card-title">Event Calendar</div>
+      <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        {% for e in events %}
+        <div class="event-card">
+          <div style="display:flex;justify-content:space-between"><strong>{{ e.title }}</strong><span class="tag">{{ e.event_type }}</span></div>
+          <div class="small-muted">{{ e.start_time }} — {{ e.location }}</div>
+          <div style="margin-top:6px;color:var(--muted)">{{ e.description|truncatechars:100 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

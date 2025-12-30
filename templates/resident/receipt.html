@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="card" style="max-width:720px;margin:24px auto;padding:24px">
+    <h2>Payment Receipt</h2>
+    <div class="small-muted">Receipt #: {% if txn %}{{ txn.transaction_id }}{% else %}N/A{% endif %}</div>
+    <div style="margin-top:12px"><strong>Resident:</strong> {{ bill.resident.user.get_full_name }}</div>
+    <div><strong>Flat:</strong> {{ bill.resident.flat_number }}</div>
+    <div><strong>Month:</strong> {{ bill.month_for }}</div>
+    <div><strong>Amount:</strong> {{ bill.amount }}</div>
+    <div><strong>Paid On:</strong> {{ bill.paid_on }}</div>
+    <div><strong>Method:</strong> {% if txn %}{{ txn.method }}{% else %}-{% endif %}</div>
+    <div style="margin-top:12px" class="small-muted">Thank you for your payment.</div>
+  </div>
+</div>
+{% endblock %}

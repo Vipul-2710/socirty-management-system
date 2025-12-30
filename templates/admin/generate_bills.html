@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Generate Maintenance Bills</div>
+      <div class="subtitle">Create monthly maintenance bills for all residents</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-bottom:8px">{{ form.month_for.label_tag }} {{ form.month_for }}</div>
+      <div style="margin-bottom:8px">{{ form.amount.label_tag }} {{ form.amount }}</div>
+      <div><button class="btn-gradient" type="submit">Generate</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

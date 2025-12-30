@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h3>Facilities</h3>
+  <div class="row g-4">
+    {% for f in facilities %}
+      <div class="col-md-4">
+        <div class="card p-3 h-100">
+          <div class="card-body">
+            <h5 class="card-title">{{ f.name }}</h5>
+            <p class="card-text text-muted">{{ f.description|default_if_none:'-' }}</p>
+            <p class="mb-2"><strong>Capacity:</strong> {{ f.capacity }}</p>
+            <p><strong>Upcoming bookings:</strong></p>
+            {% if f.upcoming_bookings.exists %}
+              <ul class="list-unstyled">
+                {% for booking in f.upcoming_bookings.all %}
+                  <li>{{ booking.date }}: {{ booking.start_time }} - {{ booking.end_time }} (by {{ booking.booked_by.get_full_name }})</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            <a class="btn btn-primary" href="{% url 'book_facility' %}?facility={{ f.pk }}">Request Booking</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

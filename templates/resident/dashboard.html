@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3">
+    <div>
+      <h2 class="mb-1">Resident Dashboard</h2>
+      <div class="text-muted">Welcome, {{ resident.user.get_full_name }} ({{ resident.flat_number }})</div>
+    </div>
+    <div class="mt-3 mt-md-0">
+      <a class="btn btn-sm btn-primary" href="{% url 'book_facility' %}">Book Facility</a>
+      <a class="btn btn-sm btn-success ms-2" href="/resident/payment/new/">Pay Maintenance</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <h4>Notices & Events</h4>
+          <ul class="mb-0">
+            {% for n in notices %}
+              <li class="mb-1"><strong><a href="{% url 'notice_detail' n.pk %}">{{ n.title }}</a></strong>
+                {% if n.is_event %}<small class="text-muted"> - Event: {{ n.event_date|date:'SHORT_DATETIME_FORMAT' }}</small>{% endif %}
+              </li>
+            {% empty %}<li>No notices</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <h4>Bookings</h4>
+          <h6 class="mt-2">Upcoming</h6>
+          <div class="mb-3">
+            {% for b in upcoming_bookings %}
+              <div class="small-muted">{{ b.facility.name }} — {{ b.start_time }} <span class="badge bg-secondary">{{ b.status }}</span></div>
+            {% empty %}<div class="small-muted">No upcoming bookings</div>{% endfor %}
+          </div>
+          <h6>History</h6>
+          <div>
+            {% for b in past_bookings %}
+              <div class="small-muted">{{ b.facility.name }} — {{ b.start_time }} <span class="badge bg-secondary">{{ b.status }}</span></div>
+            {% empty %}<div class="small-muted">No booking history</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12 col-md-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Your Complaints</h4>
+            <a class="btn btn-sm btn-primary" href="/resident/complaint/new/">Raise Complaint</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Subject</th><th>Status</th><th>Created</th></tr></thead>
+              <tbody>
+                {% for c in complaints %}
+                  <tr><td><a href="{% url 'update_complaint_status' c.pk %}">{{ c.subject }}</a></td><td>{{ c.status }}</td><td>{{ c.created_at }}</td></tr>
+                {% empty %}<tr><td colspan="3">No complaints</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="card card-glass">
+        <div class="component-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0">Your Payments</h4>
+            <a class="btn btn-sm btn-success" href="/resident/payment/new/">Pay Maintenance</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>Amount</th><th>Month</th><th>Paid On</th></tr></thead>
+              <tbody>
+                {% for p in payments %}
+                  <tr><td>{{ p.amount }}</td><td>{{ p.month_for }}</td><td>{{ p.paid_on }}</td></tr>
+                {% empty %}<tr><td colspan="3">No payments</td></tr>{% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

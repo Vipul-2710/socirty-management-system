@@ -1,0 +1,20 @@
+{% comment %}Reusable glass card component. Usage:
+   {% include 'includes/card.html' with title='Title' size='md' %}
+   or wrap content:
+   {% include 'includes/card.html' %}...{% endinclude %}
+{% endcomment %}
+<div class="card-glass">
+  {% if title %}
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">{{ title }}</h5>
+      {% if subtitle %}<small class="text-muted">{{ subtitle }}</small>{% endif %}
+    </div>
+  {% endif %}
+  <div class="component-card">
+    {% if block %}
+      {{ block }}
+    {% else %}
+      {{ content|default:child|safe }}
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="card">
+    <div class="card-body">
+      <h3>{{ notice.title }}</h3>
+      <p class="text-muted">By {{ notice.created_by.get_full_name }} — {{ notice.created_at|date:'SHORT_DATETIME_FORMAT' }}</p>
+      {% if notice.is_event %}
+        <p><strong>Event date:</strong> {{ notice.event_date|date:'SHORT_DATETIME_FORMAT' }}</p>
+      {% endif %}
+      <hr>
+      <div>{{ notice.content|linebreaks }}</div>
+      <div class="mt-3">
+        {% if notice.published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

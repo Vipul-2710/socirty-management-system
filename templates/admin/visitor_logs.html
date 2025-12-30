@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Visitor Logs</h2>
+<table class="table">
+  <thead><tr><th>Name</th><th>Flat</th><th>In</th><th>Out</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for l in visitor_logs %}
+    <tr>
+      <td>{{ l.visitor_name }}</td>
+      <td>{% if l.flat %}{{ l.flat.number }}{% else %}-{% endif %}</td>
+      <td>{{ l.in_time }}</td>
+      <td>{{ l.out_time|default:'-' }}</td>
+      <td>{{ l.status }}</td>
+      <td>
+        <a class="btn btn-sm btn-success" href="{% url 'admin_change_visitor_status' l.pk 'approve' %}">Approve</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'admin_change_visitor_status' l.pk 'reject' %}">Reject</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No visitor logs</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

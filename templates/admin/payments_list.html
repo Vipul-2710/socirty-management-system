@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Maintenance Payments</div>
+      <div class="subtitle">All bills and their status</div>
+    </div>
+  </div>
+
+  <div class="card large" style="margin-top:18px">
+    <table style="width:100%">
+      <thead class="small-muted"><tr><th>Resident</th><th>Flat</th><th>Month</th><th>Amount</th><th>Status</th><th>Paid On</th></tr></thead>
+      <tbody>
+        {% for b in bills %}
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.02)">
+          <td>{{ b.resident.user.get_full_name }}</td>
+          <td>{{ b.resident.flat_number }}</td>
+          <td>{{ b.month_for }}</td>
+          <td>{{ b.amount }}</td>
+          <td>{{ b.status }}</td>
+          <td>{{ b.paid_on|default:'-' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="small-muted">No bills</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:12px">
+    <a class="btn-gradient" href="{% url 'api_export_payments_csv' %}">Export CSV</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">Pay Maintenance</div>
+      <div class="subtitle">Bill for {{ bill.month_for }} — Amount: {{ bill.amount }}</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-title">Payment Method</div>
+    <form method="post">
+      {% csrf_token %}
+      <div style="margin-top:8px">
+        {{ form.method.label_tag }}
+        {{ form.method }}
+      </div>
+      <div style="margin-top:8px">
+        {{ form.reference.label_tag }}
+        {{ form.reference }}
+      </div>
+      <div style="margin-top:12px"><button class="btn-gradient" type="submit">Pay {{ bill.amount }}</button></div>
+    </form>
+  </div>
+
+  <div style="margin-top:12px">
+    <form method="post" action="{% url 'create_stripe_checkout' bill.pk %}">
+      {% csrf_token %}
+      <button class="btn-gradient" type="submit">Pay with Card (Stripe)</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
